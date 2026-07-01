@@ -12,6 +12,7 @@
  */
 
 import { AdoClient } from "./ado-client.js";
+import { generateMrsFromEpic } from "./generators/epic-to-mrs.js";
 import { generateSystemRequirement } from "./generators/mrs-to-system-req.js";
 import { generateSubSystemRequirements } from "./generators/sysreq-to-subsystem.js";
 import { generateFeaturesAndStories } from "./generators/subsystem-to-features.js";
@@ -22,6 +23,7 @@ const TYPE_MAP: Record<string, string> = {
   "ItronRequirementsProcess.SystemRequirement": "System Requirement",
   "ItronRequirementsProcess.SubSystemRequirement": "SubSystem Requirement",
   // Standard types
+  "Microsoft.VSTS.WorkItemTypes.Epic": "Epic",
   "Microsoft.VSTS.WorkItemTypes.Feature": "Feature",
   "Microsoft.VSTS.WorkItemTypes.UserStory": "User Story",
 };
@@ -82,6 +84,12 @@ async function handleLabelDone(ado: AdoClient, workItemId: number): Promise<void
   console.log(`Processing "Done" label on ${resolvedType} #${workItemId}`);
 
   switch (resolvedType) {
+    case "Epic": {
+      // Epic → MRS (Requirement) items
+      const results = await generateMrsFromEpic(ado, workItemId);
+      console.log(`✅ Created ${results.length} MRS items from Epic`);
+      break;
+    }
     case "Requirement": {
       // MRS → System Requirement
       const result = await generateSystemRequirement(ado, workItemId);

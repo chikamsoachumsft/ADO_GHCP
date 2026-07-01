@@ -42,6 +42,10 @@ export class AdoClient {
     return `https://dev.azure.com/${this.org}/${this.project}`;
   }
 
+  workItemUrl(id: number): string {
+    return `https://dev.azure.com/${this.org}/${this.project}/_workitems/edit/${id}`;
+  }
+
   private get headers(): Record<string, string> {
     return {
       Authorization: `Bearer ${this.token}`,
